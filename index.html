@@ -982,7 +982,7 @@ function setLanguage(langCode) {
   document.getElementById('vatNotice').textContent = ui.vat;
 
   renderLangBar();
-  renderPublic();
+  loadPublic(); // التعديل هنا: يجيب اللغة الجديدة بس لو مش متحملة قبل كدا
 }
 
 function setupCats(){
@@ -1006,13 +1006,31 @@ function selectCategory(category){
   active = category;
   renderPublic();
 }
-async function loadPublic(){
+const loadedLangs = new Set(); // مخزن للغات اللي اتحملت فعلاً
+
+async function loadPublic(forceRefresh = false){
   const container = document.getElementById('products');
+
+  // لو اللغة اتحملت قبل كدا ومفيش تحديث إجباري، اعرضها فوراً من الذاكرة بدون سحب من سوبابيز
+  if (!forceRefresh && loadedLangs.has(activeLang) && products.length > 0) {
+    renderPublic();
+    return;
+  }
+
   container.innerHTML = `<div class="loading">Loading...</div>`;
+
+  // بنحدد الأعمدة الأساسية + أعمدة اللغة المختارة فقط
+  const cols = new Set(['id', 'name', 'name_ar', 'price', 'category', 'image_url', 'available', 'created_at']);
+  if (activeLang === 'en') {
+    cols.add('description');
+  } else {
+    cols.add(`name_${activeLang}`);
+    cols.add(`description_${activeLang}`);
+  }
 
   const { data, error } = await sb
     .from('products')
-    .select('*')
+    .select(Array.from(cols).join(','))
     .eq('available', true)
     .order('created_at', { ascending: false });
 
@@ -1022,7 +1040,20 @@ async function loadPublic(){
     return;
   }
 
-  products = data || [];
+  // دمج بيانات اللغة الجديدة مع الأصناف الموجودة في الذاكرة
+  const incoming = data || [];
+  if (!products.length || forceRefresh) {
+    products = incoming;
+    if (forceRefresh) loadedLangs.clear();
+  } else {
+    const map = new Map(products.map(p => [p.id, p]));
+    incoming.forEach(item => {
+      map.set(item.id, { ...(map.get(item.id) || {}), ...item });
+    });
+    products = Array.from(map.values());
+  }
+
+  loadedLangs.add(activeLang);
   renderPublic();
 }
 
