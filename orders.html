@@ -280,7 +280,7 @@
     function loadOrders() {
       if (!sb) return;
       sb.from('orders')
-        .select('*')
+        .select('id, table_number, items, total_price, notes, created_at')
         .eq('status', 'pending')
         .order('created_at', { ascending: true })
         .then(function(res) {
@@ -345,10 +345,14 @@
 
     if (sb) {
       loadOrders();
-      setInterval(loadOrders, 4000);
+      // تحديث احتياطي كل 30 ثانية فقط لو الصفحة مفتوحة قدام الكاشير
+      setInterval(function() {
+        if (!document.hidden) loadOrders();
+      }, 60000);
 
+      // التحديث الفوري اللحظي أول ما يجي أوردر أو طلب شيك جديد
       sb.channel('orders-realtime')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, function(payload) {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function(payload) {
           loadOrders();
         })
         .subscribe();
