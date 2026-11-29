@@ -345,11 +345,6 @@
 
     if (sb) {
       loadOrders();
-      // تحديث احتياطي كل 30 ثانية فقط لو الصفحة مفتوحة قدام الكاشير
-      setInterval(function() {
-        if (!document.hidden) loadOrders();
-      }, 60000);
-
       // التحديث الفوري اللحظي أول ما يجي أوردر أو طلب شيك جديد
       sb.channel('orders-realtime')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function(payload) {
