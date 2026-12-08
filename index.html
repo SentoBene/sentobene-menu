@@ -758,7 +758,14 @@ body.adminMode .footer{ display:none; }
         <label>الوصف بالإسبانية (description_es)</label>
         <textarea id="description_es" placeholder="Descripción en español"></textarea>
       </div>
-
+        <div class="formGroup">
+    <label>الاسم بالكورية (name_ko)</label>
+    <input id="name_ko" type="text" placeholder="한국어 이름">
+  </div>
+  <div class="formGroup">
+    <label>الوصف بالكورية (description_ko)</label>
+    <textarea id="description_ko" placeholder="한국어 설명"></textarea>
+  </div>
       <div class="formButtons">
         <button class="btn gold" onclick="saveProduct()">حفظ الصنف</button>
         <button class="btn" onclick="clearForm()">إلغاء</button>
@@ -816,6 +823,7 @@ const FLAG_SVGS = {
   ru: `<svg style="width:100%;height:100%;display:block;" viewBox="0 0 9 6"><rect fill="#fff" width="9" height="3"/><rect fill="#d52b1e" y="3" width="9" height="3"/><rect fill="#0039a6" y="2" width="9" height="2"/></svg>`,
   zh: `<svg style="width:100%;height:100%;display:block;" viewBox="0 0 30 20"><rect width="30" height="20" fill="#DE2910"/><polygon points="5,2 6.2,5.8 3,3.5 7,3.5 3.8,5.8" fill="#FFDE00"/><circle cx="10" cy="2" r="0.8" fill="#FFDE00"/><circle cx="12" cy="4" r="0.8" fill="#FFDE00"/><circle cx="12" cy="7" r="0.8" fill="#FFDE00"/><circle cx="10" cy="9" r="0.8" fill="#FFDE00"/></svg>`,
   ja: `<svg style="width:100%;height:100%;display:block;" viewBox="0 0 900 600"><rect fill="#fff" width="900" height="600"/><circle fill="#bc002d" cx="450" cy="300" r="180"/></svg>`,
+  ko: `<svg style="width:100%;height:100%;display:block;" viewBox="0 0 900 600"><rect width="900" height="600" fill="#fff"/><g transform="translate(450,300) rotate(-33.69)"><path d="M-150,0 A150,150 0 0,1 150,0 Z" fill="#cd2e3a"/><path d="M-150,0 A150,150 0 0,0 150,0 Z" fill="#0047a0"/><circle cx="-75" cy="0" r="75" fill="#cd2e3a"/><circle cx="75" cy="0" r="75" fill="#0047a0"/></g><g fill="#000"><path d="M180,100 l60,40 l-10,15 l-60,-40 z M160,130 l60,40 l-10,15 l-60,-40 z M140,160 l60,40 l-10,15 l-60,-40 z"/><path d="M720,500 l-60,-40 l10,-15 l60,40 z M740,470 l-60,-40 l10,-15 l60,40 z M760,440 l-60,-40 l10,-15 l60,40 z"/><path d="M720,100 l-60,40 l10,15 l60,-40 z M740,130 l-60,40 l10,15 l60,-40 z M760,160 l-60,40 l10,15 l60,-40 z"/><path d="M180,500 l60,-40 l-10,-15 l-60,40 z M160,470 l60,-40 l-10,-15 l-60,40 z M140,440 l60,-40 l-10,-15 l-60,40 z"/></g></svg>`,
 };
 
 const SUPPORTED_LANGUAGES = [
@@ -828,6 +836,7 @@ const SUPPORTED_LANGUAGES = [
   { code: 'ru', label: 'RU', dir: 'ltr' },
   { code: 'zh', label: '中文', dir: 'ltr' },
   { code: 'ja', label: '日本語', dir: 'ltr' },
+  { code: 'ko', label: '한국어', dir: 'ltr' },
 ];
 
 const UI_TEXT = {
@@ -911,20 +920,29 @@ const UI_TEXT = {
     empty: '現在、このカテゴリーに利用可能なメニューはありません。',
     noImage: '商品画像',
     currency: 'EGP'
-  }
+  },
+    ko: {
+    connect: '소통하기',
+    vat: '* 계산서에 14% 부가가치세(VAT)가 추가됩니다 *',
+    item: '개 메뉴',
+    items: '개 메뉴',
+    empty: '현재 이 카테고리에 이용 가능한 메뉴가 없습니다.',
+    noImage: '상품 이미지',
+    currency: 'EGP'
+  },
 };
 const cats = [
-  { db:'PASTA', en:'Pasta', ar:'مكرونة', it:'Pasta', fr:'Pâtes', de:'Pasta', zh:'意面', ru:'Паста', ja:'パスタ', es:'Pasta' },
-  { db:'SANDWICHES', en:'Sandwiches', ar:'ساندوتشات', it:'Panini', fr:'Sandwichs', de:'Sandwiches', zh:'三明治', ru:'Сэндвичи', ja:'サンドイッチ', es:'Sándwiches' },
-  { db:'PORIZZA', en:'Purezza', ar:'بوريتزا', it:'Purezza', fr:'Purezza', de:'Purezza', zh:'比萨', ru:'Пурецца', ja:'プレッツァ', es:'Purezza' },
-  { db:'MAIN COURSE', en:'Main Course', ar:'الأطباق الرئيسية', it:'Secondi Piatti', fr:'Plats Principaux', de:'Hauptgerichte', zh:'主菜', ru:'Основные блюда', ja:'メインディッシュ', es:'Platos Principales' },
-  { db:'SIDE ITEM', en:'Side Items', ar:'أصناف جانبية', it:'Contorni', fr:'Accompagnements', de:'Beilagen', zh:'配菜', ru:'Гарниры', ja:'サイドメニュー', es:'Guarniciones' },
-  { db:'DESSERTS', en:'Desserts', ar:'حلويات', it:'Dolci', fr:'Desserts', de:'Desserts', zh:'甜点', ru:'Десерты', ja:'デザート', es:'Postres' },
-  { db:'SPECIAL MOCKTAILS', en:'Special Mocktails', ar:'موكتيلات خاصة', it:'Mocktail Speciali', fr:'Mocktails Spéciaux', de:'Spezielle Mocktails', zh:'特调无酒精鸡尾酒', ru:'Фирменные моктейли', ja:'スペシャルモクテル', es:'Cócteles sin Alcohol' },
-  { db:'HOT DRINKS', en:'Hot Drinks', ar:'مشروبات ساخنة', it:'Bevande Calde', fr:'Boissons Chaudes', de:'Heiße Getränke', zh:'热饮', ru:'Горячие напитки', ja:'ホットドリンク', es:'Bebidas Calientes' },
-  { db:'FRESH JUICE', en:'Fresh Juices', ar:'عصائر طازجة', it:'Succhi Freschi', fr:'Jus Frais', de:'Frische Säfte', zh:'鲜榨果汁', ru:'Свежевыжатые соки', ja:'フレッシュジュース', es:'Jugos Frescos' },
-  { db:'MILK SHAKE', en:'Milkshakes', ar:'ميلك شيك', it:'Frappè', fr:'Milkshakes', de:'Milchshakes', zh:'奶昔', ru:'Молочные коктейли', ja:'ミルクシェイク', es:'Malteadas' },
-  { db:'ICED DRINKS', en:'Iced Drinks', ar:'مشروبات مثلجة', it:'Bevande Ghiacciate', fr:'Boissons Glacées', de:'Eisgetränke', zh:'冰饮', ru:'Холодные напитки', ja:'アイスドリンク', es:'Bebidas Heladas' }
+  { db:'PASTA', en:'Pasta', ar:'مكرونة', it:'Pasta', fr:'Pâtes', de:'Pasta', zh:'意面', ru:'Паста', ja:'パスタ', es:'Pasta', ko:'파스타' },
+  { db:'SANDWICHES', en:'Sandwiches', ar:'ساندوتشات', it:'Panini', fr:'Sandwichs', de:'Sandwiches', zh:'三明治', ru:'Сэндвичи', ja:'サンドイッチ', es:'Sándwiches', ko:'샌드위치' },
+  { db:'PORIZZA', en:'Purezza', ar:'بوريتزا', it:'Purezza', fr:'Purezza', de:'Purezza', zh:'比萨', ru:'Пурецца', ja:'プレッツァ', es:'Purezza', ko:'퓨레짜' },
+  { db:'MAIN COURSE', en:'Main Course', ar:'الأطباق الرئيسية', it:'Secondi Piatti', fr:'Plats Principaux', de:'Hauptgerichte', zh:'主菜', ru:'Основные блюда', ja:'メインディッシュ', es:'Platos Principales', ko:'메인 요리' },
+  { db:'SIDE ITEM', en:'Side Items', ar:'أصناف جانبية', it:'Contorni', fr:'Accompagnements', de:'Beilagen', zh:'配菜', ru:'Гарниры', ja:'サイドメニュー', es:'Guarniciones', ko:'사이드 메뉴' },
+  { db:'DESSERTS', en:'Desserts', ar:'حلويات', it:'Dolci', fr:'Desserts', de:'Desserts', zh:'甜点', ru:'Десерты', ja:'デザート', es:'Postres', ko:'디저트' },
+  { db:'SPECIAL MOCKTAILS', en:'Special Mocktails', ar:'موكتيلات خاصة', it:'Mocktail Speciali', fr:'Mocktails Spéciaux', de:'Spezielle Mocktails', zh:'特调无酒精鸡尾酒', ru:'Фирменные моктейли', ja:'スペシャルモクテル', es:'Cócteles sin Alcohol', ko:'스페셜 목테일' },
+  { db:'HOT DRINKS', en:'Hot Drinks', ar:'مشروبات ساخنة', it:'Bevande Calde', fr:'Boissons Chaudes', de:'Heiße Getränke', zh:'热饮', ru:'Горячие напитки', ja:'ホットドリンク', es:'Bebidas Calientes', ko:'따뜻한 음료' },
+  { db:'FRESH JUICE', en:'Fresh Juices', ar:'عصائر طازجة', it:'Succhi Freschi', fr:'Jus Frais', de:'Frische Säfte', zh:'鲜榨果汁', ru:'Свежевыжатые соки', ja:'フレッシュジュース', es:'Jugos Frescos', ko:'생과일 주스' },
+  { db:'MILK SHAKE', en:'Milkshakes', ar:'ميلك شيك', it:'Frappè', fr:'Milkshakes', de:'Milchshakes', zh:'奶昔', ru:'Молочные коктейли', ja:'ミルクシェイク', es:'Malteadas', ko:'밀크셰이크' },
+  { db:'ICED DRINKS', en:'Iced Drinks', ar:'مشروبات مثلجة', it:'Bevande Ghiacciate', fr:'Boissons Glacées', de:'Eisgetränke', zh:'冰饮', ru:'Холодные напитки', ja:'アイスドリンク', es:'Bebidas Heladas', ko:'아이스 음료' }
 ];
 let products = [];
 let activeLang = 'ar';
@@ -1221,12 +1239,12 @@ function setupAdminCategorySelect(){
 }
 
 function clearForm(){
-  ['editId', 'name', 'description', 'price', 'image', 'name_ar', 'description_ar', 'name_fr', 'description_fr', 'name_de', 'description_de', 'name_zh', 'description_zh'].forEach(id => {
-    document.getElementById(id).value = '';
+  ['editId', 'name', 'description', 'price', 'image', 'name_ar', 'description_ar', 'name_fr', 'description_fr', 'name_de', 'description_de', 'name_zh', 'description_zh', 'name_it', 'description_it', 'name_ru', 'description_ru', 'name_ja', 'description_ja', 'name_es', 'description_es', 'name_ko', 'description_ko'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
   });
   document.getElementById('category').value = cats[0].db;
 }
-
 async function editProduct(id){
   const { data, error } = await sb.from('products').select('*').eq('id', id).single();
 
@@ -1250,6 +1268,8 @@ async function editProduct(id){
   document.getElementById('description_de').value = data.description_de || '';
   document.getElementById('name_zh').value = data.name_zh || '';
   document.getElementById('description_zh').value = data.description_zh || '';
+  document.getElementById('name_ko').value = data.name_ko || '';
+  document.getElementById('description_ko').value = data.description_ko || '';
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1269,7 +1289,9 @@ async function saveProduct(){
     name_de: document.getElementById('name_de').value.trim() || null,
     description_de: document.getElementById('description_de').value.trim() || null,
     name_zh: document.getElementById('name_zh').value.trim() || null,
-    description_zh: document.getElementById('description_zh').value.trim() || null
+    description_zh: document.getElementById('description_zh').value.trim() || null,
+    name_ko: document.getElementById('name_ko').value.trim() || null,
+    description_ko: document.getElementById('description_ko').value.trim() || null
   };
 
   if(!name){ alert('اكتب اسم الصنف.'); return; }
@@ -1398,7 +1420,8 @@ if(isAdminUrl()){
     es: { welcome: 'Bienvenido a SentoBene | Mesa:', add: '+ Añadir', viewCart: 'Ver pedido', modalTitle: 'Pedido de Mesa', notesPlaceholder: 'Notas para la cocina...', sub: 'Subtotal', vat: 'IVA 14%', total: 'Total final', submit: 'Confirmar pedido ✅', gpsChecking: 'Verificando ubicación... 📍', gpsOut: 'Pedidos disponibles solo dentro del restaurante.', gpsDenied: 'Por favor permita el acceso al GPS.', sending: 'Enviando pedido... ⏳', sent: '✅ ¡Pedido enviado con éxito!', err: 'Error al enviar, intente de nuevo.', cur: 'EGP' },
     ru: { welcome: 'Добро пожаловать в SentoBene | Стол:', add: '+ Добавить', viewCart: 'Мой заказ', modalTitle: 'Заказ на стол', notesPlaceholder: 'Комментарий для кухни...', sub: 'Подытог', vat: 'НДС 14%', total: 'Итого', submit: 'Подтвердить заказ ✅', gpsChecking: 'Проверка местоположения... 📍', gpsOut: 'Заказ доступен только внутри ресторана.', gpsDenied: 'Разрешите доступ к GPS.', sending: 'Отправка заказа... ⏳', sent: '✅ Заказ успешно отправлен!', err: 'Ошибка отправки, попробуйте еще раз.', cur: 'EGP' },
     zh: { welcome: '欢迎来到 SentoBene | 桌号:', add: '+ 加入订单', viewCart: '查看订单', modalTitle: '餐桌订单', notesPlaceholder: '厨房备注...', sub: '小计', vat: '14% 税费', total: '总计', submit: '确认并发送订单 ✅', gpsChecking: '正在验证您的位置... 📍', gpsOut: '抱歉，仅限店内点餐。', gpsDenied: '请允许定位权限 (GPS)。', sending: '正在发送订单... ⏳', sent: '✅ 订单已成功发送！', err: '发送失败，请重试。', cur: 'EGP' },
-    ja: { welcome: 'SentoBeneへようこそ | テーブル:', add: '+ 注文に追加', viewCart: '注文を見る', modalTitle: 'テーブル注文', notesPlaceholder: 'キッチンへのメモ...', sub: '小計', vat: 'VAT 14%', total: '合計金額', submit: '注文を確定する ✅', gpsChecking: '位置情報を確認中... 📍', gpsOut: '申し訳ありませんが、店内からのみご注文いただけます。', gpsDenied: '位置情報(GPS)を許可してください。', sending: '注文を送信中... ⏳', sent: '✅ 注文が送信されました！', err: '送信エラー、もう一度お試しください。', cur: 'EGP' }
+    ja: { welcome: 'SentoBeneへようこそ | テーブル:', add: '+ 注文に追加', viewCart: '注文を見る', modalTitle: 'テーブル注文', notesPlaceholder: 'キッチンへのメモ...', sub: '小計', vat: 'VAT 14%', total: '合計金額', submit: '注文を確定する ✅', gpsChecking: '位置情報を確認中... 📍', gpsOut: '申し訳ありませんが、店内からのみご注文いただけます。', gpsDenied: '位置情報(GPS)を許可してください。', sending: '注文を送信中... ⏳', sent: '✅ 注文が送信されました！', err: '送信エラー、もう一度お試しください。', cur: 'EGP' },
+    ko: { welcome: 'SentoBene에 오신 것을 환영합니다 | 테이블:', add: '+ 주문 추가', viewCart: '주문 내역 보기', modalTitle: '테이블 주문', notesPlaceholder: '주방 요청사항 (양파 빼주세요 등)...', sub: '소계', vat: '부가세 14%', total: '최종 합계', submit: '주문 확인 및 전송 ', gpsChecking: '매장 내 위치를 확인하는 중... ', gpsOut: '죄송합니다. 매장 내에서만 주문 가능합니다.', gpsDenied: '위치(GPS) 권한을 허용해주세요.', sending: '주문 전송 중... ', sent: ' 주문이 성공적으로 전송되었습니다!', err: '전송 오류, 다시 시도해주세요.', cur: 'EGP' },
   };
   function getT() { return ORDER_I18N[activeLang] || ORDER_I18N.en; }
   const urlParams = new URLSearchParams(window.location.search);
@@ -1581,7 +1604,8 @@ if(isAdminUrl()){
     es: { btn: 'La cuenta', title: 'Método de pago', cash: '💵 Efectivo', visa: '💳 Tarjeta', cancel: 'Cancelar', sentTitle: '¡Solicitud de cuenta enviada!', rateDesc: '¡Gracias por visitar SentoBene! Califica tu experiencia con nosotros:', rateBtn: '⭐ Tu opinión nos importa mucho', doneBtn: 'Cerrar' },
     ru: { btn: 'Счёт', title: 'Способ оплаты', cash: '💵 Наличные', visa: '💳 Карта', cancel: 'Отмена', sentTitle: 'Запрос счёта отправлен!', rateDesc: 'Спасибо, что посетили SentoBene! Оцените ваши впечатления:', rateBtn: '⭐ Ваше мнение очень важно для нас', doneBtn: 'Закрыть' },
     zh: { btn: '结账', title: '选择付款方式', cash: '💵 现金', visa: '💳 刷卡', cancel: '取消', sentTitle: '结账请求已发送！', rateDesc: '感谢光临 SentoBene！请评价您的用餐体验：', rateBtn: '⭐ 您的意见对我们非常重要', doneBtn: '关闭' },
-    ja: { btn: 'お会計', title: 'お支払い方法', cash: '💵 現金', visa: '💳 カード', cancel: 'キャンセル', sentTitle: 'お会計を送信しました！', rateDesc: 'SentoBeneへのご来店ありがとうございます！体験を評価してください：', rateBtn: '⭐ お客様のご意見は大変重要です', doneBtn: '閉じる' }
+    ja: { btn: 'お会計', title: 'お支払い方法', cash: '💵 現金', visa: '💳 カード', cancel: 'キャンセル', sentTitle: 'お会計を送信しました！', rateDesc: 'SentoBeneへのご来店ありがとうございます！体験を評価してください：', rateBtn: '⭐ お客様のご意見は大変重要です', doneBtn: '閉じる' },
+    ko: { btn: '계산서 요청', title: '결제 수단 선택', cash: ' 현금', visa: ' 카드', cancel: '취소', sentTitle: '계산서 요청이 전송되었습니다!', rateDesc: 'SentoBene를 방문해 주셔서 감사합니다! 경험을 평가해 주세요:', rateBtn: ' 고객님의 소중한 의견을 남겨주세요', doneBtn: '닫기' },
   };
 
   function updateBillLang() {
