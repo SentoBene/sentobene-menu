@@ -137,10 +137,18 @@
       font-size: 18px;
       margin-top: 60px;
     }
-  </style>
+</style>
 </head>
 <body>
-
+<div id="loginScreen" style="position:fixed; inset:0; background:#090b0a; display:flex; align-items:center; justify-content:center; padding:20px; z-index:9999;">
+  <div style="background:#111413; border:2px solid #d7a33a; border-radius:16px; padding:30px 25px; width:100%; max-width:350px; text-align:center;">
+    <h2 style="margin:0 0 20px; color:#d7a33a; font-size:22px;">🔒 دخول الكاشير</h2>
+    <input type="text" id="usernameInput" placeholder="اسم المستخدم" style="width:100%; box-sizing:border-box; background:#090b0a; border:1px solid #302b23; color:#fff; padding:12px; border-radius:8px; margin-bottom:12px; font-size:15px;">
+    <input type="password" id="passwordInput" placeholder="كلمة المرور" style="width:100%; box-sizing:border-box; background:#090b0a; border:1px solid #302b23; color:#fff; padding:12px; border-radius:8px; margin-bottom:12px; font-size:15px;" onkeydown="if(event.key==='Enter') cashierLogin()">
+    <button onclick="cashierLogin()" style="width:100%; background:#d7a33a; color:#000; border:none; padding:12px; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer;">دخول</button>
+    <div id="loginErr" style="color:#ef8d8d; font-size:13px; margin-top:10px; min-height:18px;"></div>
+  </div>
+</div>
   <div class="top-bar">
     <h1>🔔 طلبات الترابيزات المباشرة - SentoBene</h1>
     <div class="btn-group">
@@ -353,5 +361,39 @@
         .subscribe();
     }
   </script>
+
+  <script>
+    async function cashierLogin() {
+    var user = document.getElementById('usernameInput').value.trim().toLowerCase();
+    var pass = document.getElementById('passwordInput').value;
+    var errEl = document.getElementById('loginErr');
+    errEl.textContent = '';
+
+    if (!user || !pass) {
+      errEl.textContent = 'اكتب اسم المستخدم وكلمة المرور';
+      return;
+    }
+
+    var email = user.includes('@') ? user : (user + '@sentobene.local');
+    var res = await sb.auth.signInWithPassword({ email: email, password: pass });
+
+    if (res.error) {
+      errEl.textContent = 'البيانات غير صحيحة';
+      return;
+    }
+
+    document.getElementById('loginScreen').style.display = 'none';
+    loadOrders();
+  }
+
+  if (sb) {
+    sb.auth.getSession().then(function(res) {
+      if (res.data && res.data.session) {
+        document.getElementById('loginScreen').style.display = 'none';
+        loadOrders();
+      }
+    });
+  }
+</script>
 </body>
 </html>
