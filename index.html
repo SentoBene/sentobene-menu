@@ -1075,6 +1075,15 @@ async function loadPublic(forceRefresh = false){
   loadedLangs.add(activeLang);
   renderPublic();
 }
+const SIZE_LABELS = {
+  Sandwich: { ar: 'ساندوتش', en: 'Sandwich', fr: 'Sandwich', de: 'Sandwich', it: 'Panino', es: 'Sándwich', ru: 'Сэндвич', zh: '三明治', ja: 'サンドイッチ', ko: '샌드위치' },
+  Platter:  { ar: 'طبق', en: 'Platter', fr: 'Assiette', de: 'Teller', it: 'Piatto', es: 'Plato', ru: 'Блюдо', zh: '套餐', ja: 'プレート', ko: '플레이트' },
+  Single:   { ar: 'سنجل', en: 'Single', fr: 'Simple', de: 'Single', it: 'Singolo', es: 'Sencillo', ru: 'Одинарный', zh: '单份', ja: 'シングル', ko: '싱글' },
+  Double:   { ar: 'دبل', en: 'Double', fr: 'Double', de: 'Doppel', it: 'Doppio', es: 'Doble', ru: 'Двойной', zh: '双份', ja: 'ダブル', ko: '더블' }
+};
+function getSizeLabel(label) {
+  return (SIZE_LABELS[label] && SIZE_LABELS[label][activeLang]) || label;
+}
 
 function renderPublic(){
   setupCats();
@@ -1155,9 +1164,8 @@ function renderPublic(){
     const displayDescription = esc(getLocalizedField(x, 'description'));
 
     const displayPrice = isMultiPrice
-      ? sizeOptions.map(s => `${activeLang === 'ar' ? s.label_ar : s.label} ${s.price} ${ui.currency}`).join('<br>')
+       ? sizeOptions.map(s => `${getSizeLabel(s.label)} ${s.price} ${ui.currency}`).join('<br>')
       : `${ui.currency} ${Number(x.price).toLocaleString('en-US')}`;
-
     return `
       <div class="card">
         <div class="photo">
