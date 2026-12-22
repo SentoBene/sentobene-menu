@@ -932,6 +932,7 @@ const UI_TEXT = {
   },
 };
 const cats = [
+  { db:'BREAKFAST', en:'Breakfast', ar:'إفطار', it:'Colazione', fr:'Petit-déjeuner', de:'Frühstück', zh:'早餐', ru:'Завтрак', ja:'朝食', es:'Desayuno', ko:'아침 식사' },
   { db:'PASTA', en:'Pasta', ar:'مكرونة', it:'Pasta', fr:'Pâtes', de:'Pasta', zh:'意面', ru:'Паста', ja:'パスタ', es:'Pasta', ko:'파스타' },
   { db:'SANDWICHES', en:'Sandwiches', ar:'ساندوتشات', it:'Panini', fr:'Sandwichs', de:'Sandwiches', zh:'三明治', ru:'Сэндвичи', ja:'サンドイッチ', es:'Sándwiches', ko:'샌드위치' },
   { db:'PORIZZA', en:'Purezza', ar:'بوريتزا', it:'Purezza', fr:'Purezza', de:'Purezza', zh:'比萨', ru:'Пурецца', ja:'プレッツァ', es:'Purezza', ko:'퓨레짜' },
@@ -1105,21 +1106,57 @@ function renderPublic(){
     return;
   }
 
+  const MULTI_SIZE_ITEMS = {
+    'espresso': [
+      { label: 'Single', label_ar: 'سنجل', price: 68 },
+      { label: 'Double', label_ar: 'دبل', price: 72 }
+    ],
+    'turkish coffee': [
+      { label: 'Single', label_ar: 'سنجل', price: 63 },
+      { label: 'Double', label_ar: 'دبل', price: 72 }
+    ],
+    'BREAKFAST:grilled chicken cheese': [
+      { label: 'Sandwich', label_ar: 'ساندوتش', price: 173 },
+      { label: 'Platter', label_ar: 'طبق', price: 198 }
+    ],
+    'turkey vienna': [
+      { label: 'Sandwich', label_ar: 'ساندوتش', price: 135 },
+      { label: 'Platter', label_ar: 'طبق', price: 160 }
+    ],
+    'classic omelette tortilla': [
+      { label: 'Sandwich', label_ar: 'ساندوتش', price: 85 },
+      { label: 'Platter', label_ar: 'طبق', price: 110 }
+    ],
+    'roast beef omelette tortilla': [
+      { label: 'Sandwich', label_ar: 'ساندوتش', price: 125 },
+      { label: 'Platter', label_ar: 'طبق', price: 150 }
+    ],
+    'chicken pesto panini': [
+      { label: 'Sandwich', label_ar: 'ساندوتش', price: 173 },
+      { label: 'Platter', label_ar: 'طبق', price: 198 }
+    ],
+    'turkey panini': [
+      { label: 'Sandwich', label_ar: 'ساندوتش', price: 117 },
+      { label: 'Platter', label_ar: 'طبق', price: 142 }
+    ],
+    'tuna vienna': [
+      { label: 'Sandwich', label_ar: 'ساندوتش', price: 167 },
+      { label: 'Platter', label_ar: 'طبق', price: 192 }
+    ]
+  };
+
   container.innerHTML = sectionProducts.map(x => {
     const baseName = String(x.name || '').trim().toLowerCase();
-    const isEspresso = baseName === 'espresso';
-    const isTurkishCoffee = baseName === 'turkish coffee';
-    const isMultiPrice = isEspresso || isTurkishCoffee;
+    const sizeOptions = MULTI_SIZE_ITEMS[`${x.category}:${baseName}`] || MULTI_SIZE_ITEMS[baseName];
+    const isMultiPrice = Boolean(sizeOptions);
 
     const rawName = getLocalizedField(x, 'name');
     const displayName = activeLang === 'en' ? titleCase(rawName) : rawName;
     const displayDescription = esc(getLocalizedField(x, 'description'));
 
-    const displayPrice = isEspresso
-      ? 'Single 68 EGP<br>Double 72 EGP'
-      : isTurkishCoffee
-        ? 'Single 63 EGP<br>Double 72 EGP'
-        : `${ui.currency} ${Number(x.price).toLocaleString('en-US')}`;
+    const displayPrice = isMultiPrice
+      ? sizeOptions.map(s => `${activeLang === 'ar' ? s.label_ar : s.label} ${s.price} ${ui.currency}`).join('<br>')
+      : `${ui.currency} ${Number(x.price).toLocaleString('en-US')}`;
 
     return `
       <div class="card">
@@ -1463,13 +1500,26 @@ if(isAdminUrl()){
       const baseName = String(item.name || '').trim().toLowerCase();
       const itemNameAr = item.name_ar || item.name;
 
-      if (baseName === 'espresso') {
-        bottomDiv.innerHTML += `<div style="display:flex; gap:5px; margin-top:8px; width:100%;"><button onclick="addToCart('${esc(itemNameAr)} (Single)', 68)" style="flex:1; background:#d7a33a; color:#000; border:none; padding:6px; border-radius:6px; font-weight:bold; font-size:12px;">+ Single</button><button onclick="addToCart('${esc(itemNameAr)} (Double)', 72)" style="flex:1; background:#d7a33a; color:#000; border:none; padding:6px; border-radius:6px; font-weight:bold; font-size:12px;">+ Double</button></div>`;
-      } else if (baseName === 'turkish coffee') {
-        bottomDiv.innerHTML += `<div style="display:flex; gap:5px; margin-top:8px; width:100%;"><button onclick="addToCart('${esc(itemNameAr)} (Single)', 63)" style="flex:1; background:#d7a33a; color:#000; border:none; padding:6px; border-radius:6px; font-weight:bold; font-size:12px;">+ Single</button><button onclick="addToCart('${esc(itemNameAr)} (Double)', 72)" style="flex:1; background:#d7a33a; color:#000; border:none; padding:6px; border-radius:6px; font-weight:bold; font-size:12px;">+ Double</button></div>`;
+           const CART_MULTI_SIZES = {
+        'espresso': [{ label: 'Single', price: 68 }, { label: 'Double', price: 72 }],
+        'turkish coffee': [{ label: 'Single', price: 63 }, { label: 'Double', price: 72 }],
+        'BREAKFAST:grilled chicken cheese': [{ label: 'ساندوتش', price: 173 }, { label: 'طبق', price: 198 }],
+        'turkey vienna': [{ label: 'ساندوتش', price: 135 }, { label: 'طبق', price: 160 }],
+        'classic omelette tortilla': [{ label: 'ساندوتش', price: 85 }, { label: 'طبق', price: 110 }],
+        'roast beef omelette tortilla': [{ label: 'ساندوتش', price: 125 }, { label: 'طبق', price: 150 }],
+        'chicken pesto panini': [{ label: 'ساندوتش', price: 173 }, { label: 'طبق', price: 198 }],
+        'turkey panini': [{ label: 'ساندوتش', price: 117 }, { label: 'طبق', price: 142 }],
+        'tuna vienna': [{ label: 'ساندوتش', price: 167 }, { label: 'طبق', price: 192 }]
+      };
+      const cartSizes = CART_MULTI_SIZES[`${item.category}:${baseName}`] || CART_MULTI_SIZES[baseName];
+
+      if (cartSizes) {
+        const btns = cartSizes.map(s => `<button onclick="addToCart('${esc(itemNameAr)} (${s.label})', ${s.price})" style="flex:1; background:#d7a33a; color:#000; border:none; padding:6px; border-radius:6px; font-weight:bold; font-size:12px;">+ ${s.label}</button>`).join('');
+        bottomDiv.innerHTML += `<div style="display:flex; gap:5px; margin-top:8px; width:100%;">${btns}</div>`;
       } else {
         bottomDiv.innerHTML += `<button onclick="addToCart('${esc(itemNameAr)}', ${Number(item.price)})" style="background:#d7a33a; color:#000; border:none; padding:7px 14px; border-radius:8px; font-weight:bold; font-size:13px; margin-top:6px;">${t.add}</button>`;
       }
+
     });
   };
   function addToCart(name, price) {
