@@ -1025,12 +1025,45 @@ function selectCategory(category){
   active = category;
   renderPublic();
 }
-const loadedLangs = new Set(); // مخزن للغات اللي اتحملت فعلاً
+const CACHE_KEY = 'sentobene_menu_cache_v1';
+const CACHE_TTL = 6 * 60 * 60 * 1000; // مدة الحفظ: 6 ساعات
+const loadedLangs = new Set();
 
-async function loadPublic(forceRefresh = false){
+function saveMenuCache() {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      time: Date.now(),
+      products,
+      langs: Array.from(loadedLangs)
+    }));
+  } catch (e) {}
+}
+
+function loadMenuCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Date.now() - parsed.time < CACHE_TTL && Array.isArray(parsed.products)) {
+      products = parsed.products;
+      (parsed.langs || []).forEach(l => loadedLangs.add(l));
+    } else {
+      localStorage.removeItem(CACHE_KEY);
+    }
+  } catch (e) {}
+}
+
+loadMenuCache();
+
+async function loadPublic(forceRefresh = false) {
   const container = document.getElementById('products');
 
-  // لو اللغة اتحملت قبل كدا ومفيش تحديث إجباري، اعرضها فوراً من الذاكرة بدون سحب من سوبابيز
+  if (forceRefresh) {
+    localStorage.removeItem(CACHE_KEY);
+    loadedLangs.clear();
+  }
+
+  // لو اللغة محفوظة في الموبايل أو الذاكرة، اعرضها فوراً بدون سحب من سوبابيز
   if (!forceRefresh && loadedLangs.has(activeLang) && products.length > 0) {
     renderPublic();
     return;
@@ -1038,7 +1071,6 @@ async function loadPublic(forceRefresh = false){
 
   container.innerHTML = `<div class="loading">Loading...</div>`;
 
-  // بنحدد الأعمدة الأساسية + أعمدة اللغة المختارة فقط
   const cols = new Set(['id', 'name', 'name_ar', 'price', 'category', 'image_url', 'available', 'created_at']);
   if (activeLang === 'en') {
     cols.add('description');
@@ -1053,17 +1085,15 @@ async function loadPublic(forceRefresh = false){
     .eq('available', true)
     .order('created_at', { ascending: false });
 
-  if(error){
+  if (error) {
     console.error(error);
     container.innerHTML = `<div class="empty">حصل خطأ أثناء تحميل المينيو.</div>`;
     return;
   }
 
-  // دمج بيانات اللغة الجديدة مع الأصناف الموجودة في الذاكرة
   const incoming = data || [];
   if (!products.length || forceRefresh) {
     products = incoming;
-    if (forceRefresh) loadedLangs.clear();
   } else {
     const map = new Map(products.map(p => [p.id, p]));
     incoming.forEach(item => {
@@ -1073,6 +1103,7 @@ async function loadPublic(forceRefresh = false){
   }
 
   loadedLangs.add(activeLang);
+  saveMenuCache(); // حفظ البيانات في ذاكرة الموبايل
   renderPublic();
 }
 const SIZE_LABELS = {
@@ -1393,7 +1424,7 @@ async function toggleAvailability(id, current){
   const { error } = await sb.from('products').update({ available: !current }).eq('id', id);
   if(error){ alert('حصل خطأ أثناء تغيير حالة الصنف.'); return; }
   await loadAdmin();
-  await loadPublic();
+  await loadPublic(true);
 }
 
 async function deleteProduct(id){
@@ -1402,7 +1433,7 @@ async function deleteProduct(id){
   if(error){ alert('حصل خطأ أثناء حذف الصنف.'); return; }
   alert('تم حذف الصنف.');
   await loadAdmin();
-  await loadPublic();
+  await loadPublic(true);
 }
 
 function isAdminUrl(){
