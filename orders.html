@@ -351,49 +351,45 @@
       });
     }
 
-    if (sb) {
+    var realtimeStarted = false;
+    function startOrdersSystem() {
+      document.getElementById('loginScreen').style.display = 'none';
       loadOrders();
-      // التحديث الفوري اللحظي أول ما يجي أوردر أو طلب شيك جديد
-      sb.channel('orders-realtime')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function(payload) {
-          loadOrders();
-        })
-        .subscribe();
+      if (!realtimeStarted && sb) {
+        realtimeStarted = true;
+        sb.channel('orders-realtime')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function(payload) {
+            loadOrders();
+          })
+          .subscribe();
+      }
+    }
+
+    async function cashierLogin() {
+      var user = document.getElementById('usernameInput').value.trim().toLowerCase();
+      var pass = document.getElementById('passwordInput').value;
+      var errEl = document.getElementById('loginErr');
+      errEl.textContent = '';
+      if (!user || !pass) {
+        errEl.textContent = 'اكتب اسم المستخدم وكلمة المرور';
+        return;
+      }
+      var email = user.includes('@') ? user : (user + '@sentobene.local');
+      var res = await sb.auth.signInWithPassword({ email: email, password: pass });
+      if (res.error) {
+        errEl.textContent = 'البيانات غير صحيحة';
+        return;
+      }
+      startOrdersSystem();
+    }
+
+    if (sb) {
+      sb.auth.getSession().then(function(res) {
+        if (res.data && res.data.session) {
+          startOrdersSystem();
+        }
+      });
     }
   </script>
-
-  <script>
-    async function cashierLogin() {
-    var user = document.getElementById('usernameInput').value.trim().toLowerCase();
-    var pass = document.getElementById('passwordInput').value;
-    var errEl = document.getElementById('loginErr');
-    errEl.textContent = '';
-
-    if (!user || !pass) {
-      errEl.textContent = 'اكتب اسم المستخدم وكلمة المرور';
-      return;
-    }
-
-    var email = user.includes('@') ? user : (user + '@sentobene.local');
-    var res = await sb.auth.signInWithPassword({ email: email, password: pass });
-
-    if (res.error) {
-      errEl.textContent = 'البيانات غير صحيحة';
-      return;
-    }
-
-    document.getElementById('loginScreen').style.display = 'none';
-    loadOrders();
-  }
-
-  if (sb) {
-    sb.auth.getSession().then(function(res) {
-      if (res.data && res.data.session) {
-        document.getElementById('loginScreen').style.display = 'none';
-        loadOrders();
-      }
-    });
-  }
-</script>
 </body>
 </html>
