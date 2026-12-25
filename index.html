@@ -1026,7 +1026,7 @@ function selectCategory(category){
   renderPublic();
 }
 const CACHE_KEY = 'sentobene_menu_cache_v1';
-const CACHE_TTL = 6 * 60 * 60 * 1000; // مدة الحفظ: 6 ساعات
+const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 ساعة بدل 6 ساعات
 const loadedLangs = new Set();
 
 function saveMenuCache() {
